@@ -1,0 +1,39 @@
+def add(a, b):
+    return a + b
+
+def sub(a, b):
+    return a - b
+
+def mul(a, b):
+    return a * b
+
+def div(a, b):
+    if b == 0:
+        return None
+    return a / b
+
+def factorial(n):
+    if n <= 1:
+        return 1
+    return n * factorial(n - 1)
+
+def fib(n):
+    if n <= 1:
+        return n
+    return fib(n - 1) + fib(n - 2)
+
+def is_even(n):
+    return n % 2 == 0
+
+def max_of_list(xs):
+    m = xs[0]
+    for x in xs:
+        if x > m:
+            m = x
+    return m
+
+def reverse_string(s):
+    return s[::-1]
+
+def count_words(s):
+    return len(s.split())
