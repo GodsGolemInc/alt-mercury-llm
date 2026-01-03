@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Alt-Mercury PoC (Fast)</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+          "Courier New", monospace;
+        background: #f5f0e8;
+        color: #1b1b1b;
+      }
+      .wrap {
+        max-width: 980px;
+        margin: 20px auto;
+        padding: 0 16px;
+      }
+      textarea,
+      input,
+      select,
+      button {
+        width: 100%;
+        font-family: inherit;
+        font-size: 13px;
+        box-sizing: border-box;
+        margin: 6px 0 10px;
+      }
+      textarea {
+        min-height: 100px;
+        padding: 8px;
+      }
+      button {
+        background: #2b6b4f;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        padding: 10px 12px;
+        cursor: pointer;
+      }
+      .output {
+        white-space: pre-wrap;
+        padding: 12px;
+        background: #fffaf2;
+        border: 1px solid #e9dfcf;
+        border-radius: 8px;
+        min-height: 160px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h2>Alt-Mercury PoC — Fast Mode</h2>
+      <label>Mode</label>
+      <select id="mode">
+        <option value="prompt">Prompt</option>
+        <option value="fim">FIM</option>
+      </select>
+      <label>Prompt</label>
+      <textarea id="prompt">def add(a, b):\n    </textarea>
+      <label>Prefix (FIM)</label>
+      <textarea id="prefix">def add(a, b):\n</textarea>
+      <label>Suffix (FIM)</label>
+      <textarea id="suffix">\nprint(add(2, 3))</textarea>
+      <label>Target length</label>
+      <input id="targetLen" type="number" value="32" />
+      <label>Steps</label>
+      <input id="steps" type="number" value="12" />
+      <button id="runBtn">Run</button>
+      <div class="output" id="output"></div>
+    </div>
+    <script>
+      const runBtn = document.getElementById("runBtn");
+      const output = document.getElementById("output");
+
+      runBtn.addEventListener("click", async () => {
+        output.textContent = "Running...";
+        const payload = {
+          mode: document.getElementById("mode").value,
+          prompt: document.getElementById("prompt").value,
+          prefix: document.getElementById("prefix").value,
+          suffix: document.getElementById("suffix").value,
+          target_len: Number(document.getElementById("targetLen").value),
+          steps: Number(document.getElementById("steps").value),
+          show_masks: false,
+          fill_rate: 1.0,
+        };
+        try {
+          const res = await fetch("/infer", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json();
+          const frames = data.frames || [];
+          output.textContent = frames.length ? frames[frames.length - 1] : "";
+        } catch (err) {
+          output.textContent = "Error: " + err.message;
+        }
+      });
+    </script>
+  </body>
+</html>

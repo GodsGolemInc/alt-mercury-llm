@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Alt-Mercury PoC</title>
+    <style>
+      :root {
+        --bg: #f5f0e8;
+        --ink: #1b1b1b;
+        --accent: #2b6b4f;
+        --panel: #ffffff;
+        --muted: #6b6b6b;
+      }
+      body {
+        margin: 0;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        background: radial-gradient(circle at 10% 10%, #f8f2e6 0, #f5f0e8 40%, #ede4d8 100%);
+        color: var(--ink);
+      }
+      header {
+        padding: 24px 20px 10px;
+        font-size: 20px;
+        font-weight: 600;
+      }
+      .wrap {
+        display: grid;
+        grid-template-columns: minmax(280px, 360px) 1fr;
+        gap: 16px;
+        padding: 10px 20px 30px;
+      }
+      .panel {
+        background: var(--panel);
+        border: 1px solid #e3d8c7;
+        border-radius: 12px;
+        padding: 14px;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+      }
+      textarea,
+      input,
+      select,
+      button {
+        width: 100%;
+        font-family: inherit;
+        font-size: 13px;
+        box-sizing: border-box;
+        margin: 6px 0 10px;
+      }
+      textarea {
+        min-height: 90px;
+        padding: 8px;
+      }
+      button {
+        background: var(--accent);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 10px 12px;
+        cursor: pointer;
+      }
+      button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+      .output {
+        white-space: pre-wrap;
+        min-height: 200px;
+        padding: 12px;
+        border-radius: 10px;
+        background: #fffaf2;
+        border: 1px solid #e9dfcf;
+      }
+      .output.blur {
+        filter: blur(calc((1 - var(--progress, 1)) * 4px));
+      }
+      .mask {
+        color: #9e978f;
+        background: rgba(158, 151, 143, 0.18);
+        border-bottom: 1px dotted rgba(158, 151, 143, 0.6);
+      }
+      .new {
+        background: rgba(43, 107, 79, 0.18);
+        animation: glow 600ms ease-out;
+      }
+      @keyframes glow {
+        0% { background: rgba(43, 107, 79, 0.45); }
+        100% { background: rgba(43, 107, 79, 0.18); }
+      }
+      .muted {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      @media (max-width: 900px) {
+        .wrap {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>Alt-Mercury PoC — Progressive Diffusion Demo</header>
+    <div class="wrap">
+      <div class="panel">
+        <label>Mode</label>
+        <select id="mode">
+          <option value="prompt">Prompt</option>
+          <option value="fim">FIM</option>
+        </select>
+        <label>Prompt</label>
+        <textarea id="prompt">def add(a, b):\n    </textarea>
+        <label>Prefix (FIM)</label>
+        <textarea id="prefix">def add(a, b):\n</textarea>
+        <label>Suffix (FIM)</label>
+        <textarea id="suffix">\nprint(add(2, 3))</textarea>
+        <label>Target length</label>
+        <input id="targetLen" type="number" value="32" />
+        <label>Steps</label>
+        <input id="steps" type="number" value="36" />
+        <label>Playback speed (ms per step)</label>
+        <input id="speed" type="range" min="100" max="1500" value="800" />
+        <div class="muted" id="speedVal">800 ms</div>
+        <label>Display mode</label>
+        <select id="displayMode">
+          <option value="mask">Mask (gray)</option>
+          <option value="scramble" selected>Scramble (noise)</option>
+          <option value="blur">Blur reveal</option>
+        </select>
+        <label>Fill per step (%)</label>
+        <input id="fillRate" type="range" min="5" max="100" value="15" />
+        <div class="muted" id="fillVal">15%</div>
+        <label>Pin text (locks into the generated region)</label>
+        <input id="pinText" type="text" value="return a + b" />
+        <label>Pin offset (0 = start of blank)</label>
+        <input id="pinOffset" type="number" value="6" />
+        <label>
+          <input id="showMasks" type="checkbox" checked />
+          Show mask placeholders
+        </label>
+        <button id="runBtn">Run</button>
+        <div class="muted" id="status"></div>
+      </div>
+      <div class="panel">
+        <div class="muted">Output (progressive)</div>
+        <div class="output" id="output"></div>
+      </div>
+    </div>
+    <script>
+      const runBtn = document.getElementById("runBtn");
+      const output = document.getElementById("output");
+      const status = document.getElementById("status");
+      const speed = document.getElementById("speed");
+      const speedVal = document.getElementById("speedVal");
+      const fillRate = document.getElementById("fillRate");
+      const fillVal = document.getElementById("fillVal");
+      const displayMode = document.getElementById("displayMode");
+      const pinText = document.getElementById("pinText");
+      const pinOffset = document.getElementById("pinOffset");
+      let timer = null;
+      let prevFrame = "";
+
+      function clearTimer() {
+        if (timer) {
+          clearInterval(timer);
+          timer = null;
+        }
+      }
+
+      function escapeHtml(text) {
+        return text
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/\"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      function renderFrame(text) {
+        const mode = displayMode.value;
+        const total = Number(document.getElementById("steps").value);
+        const progress = total > 0 ? Math.min(1, (renderFrame.stepIndex + 1) / total) : 1;
+        output.classList.toggle("blur", mode === "blur");
+        output.style.setProperty("--progress", progress.toFixed(3));
+
+        const charset = "abcdefghijklmnopqrstuvwxyz0123456789";
+        let html = "";
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          const prev = prevFrame[i] || "";
+          if (ch === "_") {
+            if (mode === "scramble") {
+              const rnd = charset[Math.floor(Math.random() * charset.length)];
+              html += `<span class="mask">${rnd}</span>`;
+            } else {
+              html += `<span class="mask">_</span>`;
+            }
+            continue;
+          }
+          if (ch === "\n") {
+            html += "\n";
+            continue;
+          }
+          const safe = escapeHtml(ch);
+          if (ch !== prev) {
+            html += `<span class="new">${safe}</span>`;
+          } else {
+            html += safe;
+          }
+        }
+        output.innerHTML = html;
+        prevFrame = text;
+      }
+
+      speed.addEventListener("input", () => {
+        speedVal.textContent = speed.value + " ms";
+      });
+      fillRate.addEventListener("input", () => {
+        fillVal.textContent = fillRate.value + "%";
+      });
+
+      runBtn.addEventListener("click", async () => {
+        clearTimer();
+        output.textContent = "";
+        status.textContent = "Running... 0/0";
+        runBtn.disabled = true;
+        prevFrame = "";
+        renderFrame.stepIndex = 0;
+
+        const payload = {
+          mode: document.getElementById("mode").value,
+          prompt: document.getElementById("prompt").value,
+          prefix: document.getElementById("prefix").value,
+          suffix: document.getElementById("suffix").value,
+          target_len: Number(document.getElementById("targetLen").value),
+          steps: Number(document.getElementById("steps").value),
+          show_masks: document.getElementById("showMasks").checked,
+          fill_rate: Number(document.getElementById("fillRate").value) / 100,
+          pin_text: pinText.value,
+          pin_offset: Number(pinOffset.value),
+        };
+
+        try {
+          const res = await fetch("/infer", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json();
+          const frames = data.frames || [];
+          let i = 0;
+          const delay = Number(speed.value);
+          timer = setInterval(() => {
+            if (i >= frames.length) {
+              clearTimer();
+              status.textContent = "Done.";
+              runBtn.disabled = false;
+              return;
+            }
+            renderFrame.stepIndex = i;
+            renderFrame(frames[i]);
+            i += 1;
+            status.textContent = `Running... ${i}/${frames.length}`;
+          }, delay);
+        } catch (err) {
+          status.textContent = "Error: " + err.message;
+          runBtn.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>
