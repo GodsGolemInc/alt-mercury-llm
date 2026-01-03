@@ -1,0 +1,39 @@
+{
+  "baseline": [
+    "test_collect_code_iter_files_and_main",
+    "test_eval_fim_main_minimal",
+    "test_infer_conf_schedule_and_diffuse_generate",
+    "test_make_fim_main_writes_output",
+    "test_make_samples_long_text_has_splits",
+    "test_make_samples_redundant_case",
+    "test_make_samples_short_segment_skips",
+    "test_make_samples_small_text",
+    "test_mix_datasets_main",
+    "test_prepare_data_main_writes_vocab_and_train",
+    "test_text_dataset_len_and_getitem",
+    "test_tiny_diffusion_forward",
+    "test_train_forward_mask_token_and_span",
+    "test_train_mask_schedule_and_gamma",
+    "test_utils_decode_ignores_special_tokens",
+    "test_utils_encode_unknown_falls_back_to_space",
+    "test_utils_save_and_load_json_roundtrip",
+    "test_utils_vocab_encode_decode",
+    "test_web_server_handler_paths",
+    "test_web_server_load_model"
+  ],
+  "tobari": [
+    "test_infer_conf_schedule_and_diffuse_generate",
+    "test_web_server_handler_paths",
+    "test_eval_fim_main_minimal",
+    "test_train_forward_mask_token_and_span",
+    "test_make_fim_main_writes_output",
+    "test_text_dataset_len_and_getitem",
+    "test_web_server_load_model",
+    "test_collect_code_iter_files_and_main",
+    "test_utils_vocab_encode_decode",
+    "test_make_samples_short_segment_skips",
+    "test_mix_datasets_main",
+    "test_train_mask_schedule_and_gamma",
+    "test_utils_encode_unknown_falls_back_to_space"
+  ]
+}

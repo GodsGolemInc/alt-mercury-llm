@@ -1,0 +1,235 @@
+{
+  "target_modules": [
+    "utils",
+    "make_fim",
+    "mix_datasets",
+    "prepare_data",
+    "collect_code",
+    "train",
+    "infer",
+    "eval_fim",
+    "web_server"
+  ],
+  "baseline": {
+    "tests": [
+      "test_collect_code_iter_files_and_main",
+      "test_eval_fim_main_minimal",
+      "test_infer_conf_schedule_and_diffuse_generate",
+      "test_make_fim_main_writes_output",
+      "test_make_samples_long_text_has_splits",
+      "test_make_samples_redundant_case",
+      "test_make_samples_short_segment_skips",
+      "test_make_samples_small_text",
+      "test_mix_datasets_main",
+      "test_prepare_data_main_writes_vocab_and_train",
+      "test_text_dataset_len_and_getitem",
+      "test_tiny_diffusion_forward",
+      "test_train_forward_mask_token_and_span",
+      "test_train_mask_schedule_and_gamma",
+      "test_utils_decode_ignores_special_tokens",
+      "test_utils_encode_unknown_falls_back_to_space",
+      "test_utils_save_and_load_json_roundtrip",
+      "test_utils_vocab_encode_decode",
+      "test_web_server_handler_paths",
+      "test_web_server_load_model"
+    ],
+    "test_count": 20,
+    "redundancy_ratio": 0.377,
+    "avg_jaccard": 0.0598,
+    "unique_rate": 0.7053,
+    "coverage_target_lines": 224,
+    "covered_lines": 224,
+    "impact_distribution": [
+      {
+        "test": "test_eval_fim_main_minimal",
+        "impact": 0.3632,
+        "lines": 138
+      },
+      {
+        "test": "test_infer_conf_schedule_and_diffuse_generate",
+        "impact": 0.25,
+        "lines": 95
+      },
+      {
+        "test": "test_web_server_handler_paths",
+        "impact": 0.1711,
+        "lines": 65
+      },
+      {
+        "test": "test_make_fim_main_writes_output",
+        "impact": 0.0947,
+        "lines": 36
+      },
+      {
+        "test": "test_utils_vocab_encode_decode",
+        "impact": 0.0684,
+        "lines": 26
+      },
+      {
+        "test": "test_collect_code_iter_files_and_main",
+        "impact": 0.0658,
+        "lines": 25
+      },
+      {
+        "test": "test_mix_datasets_main",
+        "impact": 0.0658,
+        "lines": 25
+      },
+      {
+        "test": "test_web_server_load_model",
+        "impact": 0.0658,
+        "lines": 25
+      },
+      {
+        "test": "test_text_dataset_len_and_getitem",
+        "impact": 0.0632,
+        "lines": 24
+      },
+      {
+        "test": "test_prepare_data_main_writes_vocab_and_train",
+        "impact": 0.0526,
+        "lines": 20
+      },
+      {
+        "test": "test_train_forward_mask_token_and_span",
+        "impact": 0.05,
+        "lines": 19
+      },
+      {
+        "test": "test_tiny_diffusion_forward",
+        "impact": 0.0474,
+        "lines": 18
+      },
+      {
+        "test": "test_utils_encode_unknown_falls_back_to_space",
+        "impact": 0.0474,
+        "lines": 18
+      },
+      {
+        "test": "test_make_samples_long_text_has_splits",
+        "impact": 0.0395,
+        "lines": 15
+      },
+      {
+        "test": "test_make_samples_redundant_case",
+        "impact": 0.0395,
+        "lines": 15
+      },
+      {
+        "test": "test_make_samples_small_text",
+        "impact": 0.0395,
+        "lines": 15
+      },
+      {
+        "test": "test_utils_decode_ignores_special_tokens",
+        "impact": 0.0342,
+        "lines": 13
+      },
+      {
+        "test": "test_make_samples_short_segment_skips",
+        "impact": 0.0263,
+        "lines": 10
+      },
+      {
+        "test": "test_train_mask_schedule_and_gamma",
+        "impact": 0.0105,
+        "lines": 4
+      },
+      {
+        "test": "test_utils_save_and_load_json_roundtrip",
+        "impact": 0.0105,
+        "lines": 4
+      }
+    ]
+  },
+  "tobari": {
+    "tests": [
+      "test_infer_conf_schedule_and_diffuse_generate",
+      "test_web_server_handler_paths",
+      "test_eval_fim_main_minimal",
+      "test_train_forward_mask_token_and_span",
+      "test_make_fim_main_writes_output",
+      "test_text_dataset_len_and_getitem",
+      "test_web_server_load_model",
+      "test_collect_code_iter_files_and_main",
+      "test_utils_vocab_encode_decode",
+      "test_make_samples_short_segment_skips",
+      "test_mix_datasets_main",
+      "test_train_mask_schedule_and_gamma",
+      "test_utils_encode_unknown_falls_back_to_space"
+    ],
+    "test_count": 13,
+    "redundancy_ratio": 0.2784,
+    "avg_jaccard": 0.0395,
+    "unique_rate": 0.731,
+    "should_target_lines": 224,
+    "covered_lines": 224,
+    "impact_distribution": [
+      {
+        "test": "test_eval_fim_main_minimal",
+        "impact": 0.375,
+        "lines": 138
+      },
+      {
+        "test": "test_infer_conf_schedule_and_diffuse_generate",
+        "impact": 0.2582,
+        "lines": 95
+      },
+      {
+        "test": "test_web_server_handler_paths",
+        "impact": 0.1766,
+        "lines": 65
+      },
+      {
+        "test": "test_make_fim_main_writes_output",
+        "impact": 0.0978,
+        "lines": 36
+      },
+      {
+        "test": "test_utils_vocab_encode_decode",
+        "impact": 0.0707,
+        "lines": 26
+      },
+      {
+        "test": "test_web_server_load_model",
+        "impact": 0.0679,
+        "lines": 25
+      },
+      {
+        "test": "test_collect_code_iter_files_and_main",
+        "impact": 0.0679,
+        "lines": 25
+      },
+      {
+        "test": "test_mix_datasets_main",
+        "impact": 0.0679,
+        "lines": 25
+      },
+      {
+        "test": "test_text_dataset_len_and_getitem",
+        "impact": 0.0652,
+        "lines": 24
+      },
+      {
+        "test": "test_train_forward_mask_token_and_span",
+        "impact": 0.0516,
+        "lines": 19
+      },
+      {
+        "test": "test_utils_encode_unknown_falls_back_to_space",
+        "impact": 0.0489,
+        "lines": 18
+      },
+      {
+        "test": "test_make_samples_short_segment_skips",
+        "impact": 0.0272,
+        "lines": 10
+      },
+      {
+        "test": "test_train_mask_schedule_and_gamma",
+        "impact": 0.0109,
+        "lines": 4
+      }
+    ]
+  }
+}
